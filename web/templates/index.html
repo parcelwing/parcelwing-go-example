@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parcel Wing Go SDK Example</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Parcel Wing Go SDK</p>
+          <h1>Send your first email from Go.</h1>
+          <p class="hero-copy">
+            A minimal local app for testing the official Go SDK with your own API key.
+          </p>
+        </div>
+        <div class="badge" aria-hidden="true">
+          <span>Go</span>
+          <small>✈</small>
+        </div>
+      </section>
+
+      <section class="layout">
+        <article class="panel">
+          <form id="send-form">
+            <label>
+              API key
+              <input
+                id="apiKey"
+                name="apiKey"
+                type="password"
+                autocomplete="off"
+                placeholder="pw_live_..."
+                value="{{.APIKey}}"
+              />
+              <small>Used only by this local server request.</small>
+            </label>
+
+            <label>
+              API base URL
+              <input
+                id="baseUrl"
+                name="baseUrl"
+                type="url"
+                value="{{.BaseURL}}"
+              />
+              <small>Keep production as-is, or point this at a local Parcel Wing app.</small>
+            </label>
+
+            <div class="two-up">
+              <label>
+                From
+                <input
+                  id="from"
+                  name="from"
+                  type="text"
+                  placeholder="Parcel Wing <hello@yourdomain.com>"
+                  required
+                />
+              </label>
+
+              <label>
+                To
+                <input
+                  id="to"
+                  name="to"
+                  type="text"
+                  placeholder="you@example.com"
+                  required
+                />
+                <small>Use commas for multiple recipients.</small>
+              </label>
+            </div>
+
+            <label>
+              Reply-to <span class="muted">optional</span>
+              <input
+                id="replyTo"
+                name="replyTo"
+                type="email"
+                placeholder="support@yourdomain.com"
+              />
+            </label>
+
+            <label>
+              Subject
+              <input
+                id="subject"
+                name="subject"
+                type="text"
+                value="Hello from Parcel Wing and Go"
+                required
+              />
+            </label>
+
+            <label>
+              Plain text message
+              <textarea id="text" name="text" rows="6" required>Hi there,
+
+This email was sent from the Parcel Wing Go SDK example app.
+
+Happy sending!</textarea>
+            </label>
+
+            <details>
+              <summary>Add optional HTML body</summary>
+              <label>
+                HTML message
+                <textarea id="html" name="html" rows="7" spellcheck="false"><strong>Hi there,</strong><br><br>This email was sent from the <em>Parcel Wing Go SDK</em> example app.<br><br>Happy sending!</textarea>
+              </label>
+            </details>
+
+            <button id="submit-button" type="submit">Send test email</button>
+          </form>
+        </article>
+
+        <aside class="panel status-panel">
+          <h2>Response</h2>
+          <p class="muted">
+            Submit the form to see the queued email response or an API validation error.
+          </p>
+          <pre id="response-output">Waiting for a test send…</pre>
+
+          <hr />
+
+          <h3>How this works</h3>
+          <ol>
+            <li>The browser posts your form to this local Go server.</li>
+            <li>The server creates a Parcel Wing SDK client.</li>
+            <li>The SDK queues the email through <code>client.Emails.Send</code>.</li>
+          </ol>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("send-form");
+      const output = document.getElementById("response-output");
+      const button = document.getElementById("submit-button");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        button.disabled = true;
+        button.textContent = "Sending…";
+        output.textContent = "Sending request…";
+
+        const formData = new FormData(form);
+        const payload = Object.fromEntries(formData.entries());
+
+        try {
+          const response = await fetch("/send", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const json = await response.json();
+          output.textContent = JSON.stringify(json, null, 2);
+        } catch (error) {
+          output.textContent = JSON.stringify({
+            ok: false,
+            message: error instanceof Error ? error.message : "Unknown error"
+          }, null, 2);
+        } finally {
+          button.disabled = false;
+          button.textContent = "Send test email";
+        }
+      });
+    </script>
+  </body>
+</html>
